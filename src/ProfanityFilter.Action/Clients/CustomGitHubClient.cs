@@ -38,7 +38,7 @@ internal sealed class CustomGitHubClient(
     public Task<IssueComment?> GetIssueCommentAsync(long issueCommentId)
     {
         return TryClientRequestAsync(
-            () => client.Repos[owner][repo].Issues.Comments[(int)issueCommentId].GetAsync());
+            () => client.Repos[owner][repo].Issues.Comments[issueCommentId].GetAsync());
     }
 
     public Task<List<Label>?> GetIssueLabelsAsync(int issueNumber)
@@ -93,7 +93,7 @@ internal sealed class CustomGitHubClient(
     public Task UpdateIssueCommentAsync(long issueCommentId, string updatedComment)
     {
         return TryClientRequestAsync(
-            () => client.Repos[owner][repo].Issues.Comments[(int)issueCommentId].PatchAsync(new()
+            () => client.Repos[owner][repo].Issues.Comments[issueCommentId].PatchAsync(new()
             {
                 Body = updatedComment
             }));

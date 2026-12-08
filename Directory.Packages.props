@@ -10,7 +10,6 @@
     <PackageVersion Include="Aspire.AppHost.Sdk" Version="13.6.5" />
     <PackageVersion Include="Aspire.Hosting.JavaScript" Version="13.6.5" />
     <PackageVersion Include="ActionsToolkit.Core" Version="1.0.0" />
-    <PackageVersion Include="ActionsToolkit.Octokit" Version="1.0.0" />
     <PackageVersion Include="Blazor.LocalStorage" Version="10.1.0" />
     <PackageVersion Include="coverlet.collector" Version="10.0.0" />
     <PackageVersion Include="GitHubActionsTestLogger" Version="3.0.4" />
@@ -31,7 +30,7 @@
     <PackageVersion Include="Microsoft.Extensions.Options" Version="11.0.0" />
     <PackageVersion Include="Microsoft.Extensions.Options.ConfigurationExtensions" Version="11.0.0" />
     <PackageVersion Include="Microsoft.Extensions.Options.DataAnnotations" Version="11.0.0" />
-    <PackageVersion Include="Microsoft.Kiota.Bundle" Version="1.22.0" />
+    <PackageVersion Include="Kiota.GitHub" Version="1.0.0" />
     <PackageVersion Include="Microsoft.SourceLink.GitHub" Version="10.0.203" />
     <PackageVersion Include="Microsoft.Testing.Platform.MSBuild" Version="2.4.1" />
     <PackageVersion Include="MinVer" Version="8.0.0" />
