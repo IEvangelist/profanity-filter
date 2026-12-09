@@ -17,7 +17,8 @@ internal static class ServiceCollectionExtensions
 
         ArgumentException.ThrowIfNullOrWhiteSpace(inputToken);
 
-        services.AddGitHubClientServices(inputToken);
+        services.AddSingleton(GitHub.Client.GitHubClientFactory.Create(inputToken));
+        services.AddSingleton(Context.Current);
 
         services.AddSingleton<ICustomGitHubClient>(static provider =>
         {
