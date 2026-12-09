@@ -80,11 +80,13 @@ Action releases use [Semantic Versioning](https://semver.org/) tags such as `v13
 uses: IEvangelist/profanity-filter@v13
 ```
 
-For an immutable reference, pin the Action to a commit SHA and retain its complete SemVer tag as a version comment:
+Full version tags are [immutable releases](https://docs.github.com/code-security/supply-chain-security/understanding-your-software-supply-chain/immutable-releases), and each release's `action.yml` pins the container image by digest, so `@v13.5.0` always runs the same code and image. Pinning a commit SHA works too:
 
 ```yml
 uses: IEvangelist/profanity-filter@<commit-sha> # v13.5.0
 ```
+
+`main` and the `vMAJOR`/`vMAJOR.MINOR` aliases move between releases, and `main` runs the image tagged `latest`.
 
 NuGet packages are published only from four-component version tags (`MAJOR.MINOR.PATCH.REVISION`); Action-only SemVer tags and aliases do not trigger a NuGet publish.
 
