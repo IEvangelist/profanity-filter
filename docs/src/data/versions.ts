@@ -1,5 +1,5 @@
 export const versions = {
-  release: '13.4.6.2',
+  release: '17.0.0',
   aspire: '17.0.1',
   legacyPreviewPattern: '9.0.7-alpha.*',
 } as const;
@@ -17,5 +17,5 @@ export const aspireAppHost = {
   builderModule: './.aspire/modules/aspire.mjs',
 } as const;
 
-export const imageReference = (image: string, tag = versions.release) =>
+export const imageReference = (image: string, tag = `v${versions.release}`) =>
   `${images.registry}/${image}:${tag}`;

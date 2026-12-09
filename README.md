@@ -74,16 +74,16 @@ If you already have an existing workflow that is triggered `on/issues|pull_reque
 
 ### Release references
 
-Action releases use [Semantic Versioning](https://semver.org/) tags such as `v13.5.0`. Stable releases also maintain the `v13` and `v13.5` aliases. Use an alias for a maintained compatible release:
+Action releases use [Semantic Versioning](https://semver.org/) tags such as `v17.0.0`. Stable releases also maintain the `v17` and `v17.0` aliases. Use an alias for a maintained compatible release:
 
 ```yml
-uses: IEvangelist/profanity-filter@v13
+uses: IEvangelist/profanity-filter@v17
 ```
 
-Full version tags are [immutable releases](https://docs.github.com/code-security/supply-chain-security/understanding-your-software-supply-chain/immutable-releases), and each release's `action.yml` pins the container image by digest, so `@v13.5.0` always runs the same code and image. Pinning a commit SHA works too:
+Full version tags are [immutable releases](https://docs.github.com/code-security/supply-chain-security/understanding-your-software-supply-chain/immutable-releases), and each release's `action.yml` pins the container image by digest, so `@v17.0.0` always runs the same code and image. Pinning a commit SHA works too:
 
 ```yml
-uses: IEvangelist/profanity-filter@<commit-sha> # v13.5.0
+uses: IEvangelist/profanity-filter@<commit-sha> # v17.0.0
 ```
 
 `main` and the `vMAJOR`/`vMAJOR.MINOR` aliases move between releases, and `main` runs the image tagged `latest`.
