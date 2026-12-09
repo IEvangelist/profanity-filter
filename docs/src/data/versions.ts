@@ -1,6 +1,6 @@
 export const versions = {
   release: '13.4.6.2',
-  aspire: '13.4.0',
+  aspire: '17.0.1',
   legacyPreviewPattern: '9.0.7-alpha.*',
 } as const;
 

@@ -436,7 +436,7 @@ const strategies = [
 <span class="text-pink-400">var</span> filter = builder.<span class="text-sky-300">AddProfanityFilter</span>(<span class="text-amber-300">"profanity-filter"</span>)
     .<span class="text-sky-300">WithCustomDataBindMount</span>(<span class="text-amber-300">"./CustomData"</span>);
 
-builder.<span class="text-sky-300">AddProject</span>&lt;Projects.MyApi&gt;(<span class="text-amber-300">"api"</span>)
+builder.<span class="text-sky-300">AddDotnetProject</span>(<span class="text-amber-300">"api"</span>, <span class="text-amber-300">"../src/MyApi/MyApi.csproj"</span>)
     .<span class="text-sky-300">WithReference</span>(filter)
     .<span class="text-sky-300">WaitFor</span>(filter);
 

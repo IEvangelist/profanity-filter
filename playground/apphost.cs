@@ -1,11 +1,11 @@
 ﻿// Copyright (c) David Pine. All rights reserved.
 // Licensed under the MIT License.
 
-#:sdk Aspire.AppHost.Sdk@13.6.5
+#:package Aspire.Hosting.AppHost
+#:package Aspire.Hosting.Dotnet
 #:package Aspire.Hosting.Docker
 #:package Aspire.Hosting.JavaScript
 #:project ../src/ProfanityFilter.Hosting/ProfanityFilter.Hosting.csproj
-#:project ../src/ProfanityFilter.WebApi/ProfanityFilter.WebApi.csproj
 #:property AspireUseCliBundle=true
 #:property NoWarn=$(NoWarn);ASPIREPUBLISHERS001;ASPIRECOMPUTE001;ASPIREPIPELINES003;ASPIRECOMPUTE003;ASPIRECERTIFICATES001;
 
@@ -23,7 +23,7 @@ var imageName = builder.AddParameterFromConfiguration(
 
 var ghco = builder.AddContainerRegistry("github-container-registry", "ghcr.io");
 
-var webApi = builder.AddProject<Projects.ProfanityFilter_WebApi>("webapi")
+var webApi = builder.AddDotnetProject("webapi", "../src/ProfanityFilter.WebApi/ProfanityFilter.WebApi.csproj")
     .WithExternalHttpEndpoints()
     .WithEnvironment("PROFANITY_FILTER_CUSTOM_DATA_PATH", Path.GetFullPath("CustomData"))
     .WithContainerRegistry(ghco)

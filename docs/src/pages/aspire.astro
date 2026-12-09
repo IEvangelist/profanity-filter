@@ -14,17 +14,16 @@ const apiImageReference = imageReference(images.api);
 const installCmd = `aspire add ProfanityFilter.Hosting`;
 
 const csharpAppHost = `// ${aspireAppHost.csharpFile}
-#:sdk Aspire.AppHost.Sdk@${versions.aspire}
-#:package Aspire.Hosting
+#:package Aspire.Hosting.AppHost@${versions.aspire}
+#:package Aspire.Hosting.Dotnet@${versions.aspire}
 #:package ProfanityFilter.Hosting
-#:project ../src/MyApi/MyApi.csproj
 
 var builder = DistributedApplication.CreateBuilder(args);
 
 var profanityFilter = builder.AddProfanityFilter("profanity-filter")
     .WithCustomDataBindMount("./CustomData");
 
-builder.AddProject<Projects.MyApi>("api")
+builder.AddDotnetProject("api", "../src/MyApi/MyApi.csproj")
     .WithReference(profanityFilter)
     .WaitFor(profanityFilter);
 
@@ -39,7 +38,7 @@ const filter = await builder
     .addProfanityFilter("profanity-filter")
     .withCustomDataBindMount("./CustomData");
 
-const api = await builder.addProject("api", { project: "../src/MyApi/MyApi.csproj" })
+const api = await builder.addDotnetProject("api", "../src/MyApi/MyApi.csproj")
     .withReference(filter)
     .waitFor(filter);
 
@@ -170,6 +169,11 @@ var profanityFilter = builder.AddProfanityFilter("profanity-filter")
       then wire any project that needs to call the filter with
       <code class="font-mono text-sm px-1.5 py-0.5 rounded bg-ink-100 dark:bg-white/10">.WithReference(...)</code> and
       <code class="font-mono text-sm px-1.5 py-0.5 rounded bg-ink-100 dark:bg-white/10">.WaitFor(...)</code>.
+      Aspire 17 AppHosts use the
+      <code class="font-mono text-sm px-1.5 py-0.5 rounded bg-ink-100 dark:bg-white/10">Aspire.Hosting.AppHost</code> and
+      <code class="font-mono text-sm px-1.5 py-0.5 rounded bg-ink-100 dark:bg-white/10">Aspire.Hosting.Dotnet</code> packages instead of the obsolete
+      <code class="font-mono text-sm px-1.5 py-0.5 rounded bg-ink-100 dark:bg-white/10">Aspire.AppHost.Sdk</code>, and add .NET projects by path with
+      <code class="font-mono text-sm px-1.5 py-0.5 rounded bg-ink-100 dark:bg-white/10">AddDotnetProject</code>.
     </p>
     <CodeBlock code={csharpAppHost} lang="csharp" filename={aspireAppHost.csharpFile} />
   </section>

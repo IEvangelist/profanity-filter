@@ -2,7 +2,7 @@
 
 This .NET library adds the Potty Mouth profanity-filter API to an Aspire AppHost as a first-class `ContainerResource`. The default container image is `ghcr.io/ievangelist/profanity-filter-api:13.4.0`.
 
-The integration is built for Aspire 13.4 and uses analyzer-validated `[AspireExport]` metadata, so the same package works from C# AppHosts and generated TypeScript AppHost SDKs.
+The integration is built for Aspire 17 and uses analyzer-validated `[AspireExport]` metadata, so the same package works from C# AppHosts and generated TypeScript AppHost SDKs.
 
 ## Get started
 
@@ -14,13 +14,15 @@ aspire add ProfanityFilter.Hosting
 
 ## C# AppHost
 
+Aspire 17 C# AppHosts reference the `Aspire.Hosting.AppHost` and `Aspire.Hosting.Dotnet` packages (the `Aspire.AppHost.Sdk` is obsolete) and add .NET projects by path with `AddDotnetProject`:
+
 ```csharp
 var builder = DistributedApplication.CreateBuilder(args);
 
 var filter = builder.AddProfanityFilter("profanity-filter")
     .WithCustomDataBindMount("./CustomData");
 
-builder.AddProject<Projects.MyApi>("api")
+builder.AddDotnetProject("api", "../src/MyApi/MyApi.csproj")
     .WithReference(filter)
     .WaitFor(filter);
 
@@ -29,7 +31,7 @@ builder.Build().Run();
 
 ## TypeScript AppHost
 
-Use `apphost.mts` with the Aspire 13.4 generated SDK under `.aspire/modules`:
+Use `apphost.mts` with the Aspire 17 generated SDK under `.aspire/modules`:
 
 ```ts
 import { createBuilder } from "./.aspire/modules/aspire.mjs";
@@ -40,7 +42,7 @@ const filter = await builder
     .addProfanityFilter("profanity-filter")
     .withCustomDataBindMount("./CustomData");
 
-await builder.addProject("api", { project: "../src/MyApi/MyApi.csproj" })
+await builder.addDotnetProject("api", "../src/MyApi/MyApi.csproj")
     .withReference(filter)
     .waitFor(filter);
 
