@@ -37,7 +37,7 @@
     "vite": "^8.0.11"
   },
   "overrides": {
-    "minimatch": "^11.0.4",
+    "minimatch": "^11.0.10",
     "@tailwindcss/typography": {
       "postcss-selector-parser": "^6.1.5"
     }
