@@ -16,6 +16,8 @@
 
   <PropertyGroup>
     <ContainerUser>root</ContainerUser>
+    <!-- The SDK infers noble-chiseled, which isn't published for .NET 11. -->
+    <ContainerFamily>resolute-chiseled</ContainerFamily>
     <ContainerDescription>Potty Mouth: A profanity filter designed for GitHub Actions.</ContainerDescription>
     <ContainerAuthors>David Pine</ContainerAuthors>
     <ContainerInformationUrl>
