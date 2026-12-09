@@ -156,6 +156,7 @@ jobs:
           git tag --annotate "$RELEASE_VERSION" --message "$RELEASE_VERSION"
           git push origin "refs/tags/$RELEASE_VERSION"
 
+      # If this step fails, the tag isn't locked yet: delete it before re-running the workflow.
       - name: 🚀 Publish the immutable release
         run: |
           gh release create "$RELEASE_VERSION" \
