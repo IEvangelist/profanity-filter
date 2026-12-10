@@ -1,6 +1,7 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
 import CodeBlock from '../components/CodeBlock.astro';
+import AppHostTabs from '../components/AppHostTabs.astro';
 import Callout from '../components/Callout.astro';
 import FeatureCard from '../components/FeatureCard.astro';
 import SectionEyebrow from '../components/SectionEyebrow.astro';
@@ -94,21 +95,54 @@ app.MapPost("/scrub", async (
         onAbsent: () => Results.NotFound());
 });`;
 
-const customDataExample = `// Optional: ship a folder of newline-delimited *.txt files with
+const customDataComment = `// Optional: ship a folder of newline-delimited *.txt files with
 // project-specific words and phrases that should also be filtered.
 // They are merged with the built-in 6,500+ word dictionary at runtime.
+`;
 
+const customDataCsharp = `${customDataComment}
 var profanityFilter = builder.AddProfanityFilter("profanity-filter")
     .WithCustomDataBindMount("./CustomData");`;
 
-const telemetryExample = `// Structured logs, traces, and metrics flow to the Aspire dashboard
-// automatically. Optionally tune what the container emits:
+const customDataTypescript = `${customDataComment}
+const filter = await builder
+    .addProfanityFilter("profanity-filter")
+    .withCustomDataBindMount("./CustomData");`;
 
+const customDataGo = `${customDataComment}
+filter := builder.AddProfanityFilter("profanity-filter").
+	WithCustomDataBindMount("./CustomData")`;
+
+const telemetryComment = `// Structured logs, traces, and metrics flow to the Aspire dashboard
+// automatically. Optionally tune what the container emits:
+`;
+
+const telemetryCsharp = `${telemetryComment}
 var profanityFilter = builder.AddProfanityFilter("profanity-filter")
     .WithTelemetry(logs: true, traces: true, metrics: true, runtimeMetrics: false)
     .WithDetailedTracing()          // child span per matching word list
     .WithTraceSamplingRatio(0.25)   // sample 25% of root traces
     .WithLogLevel("Debug");         // log every filter operation`;
+
+const telemetryTypescript = `${telemetryComment}
+const filter = await builder
+    .addProfanityFilter("profanity-filter")
+    .withTelemetry({ logs: true, traces: true, metrics: true, runtimeMetrics: false })
+    .withDetailedTracing()          // child span per matching word list
+    .withTraceSamplingRatio(0.25)   // sample 25% of root traces
+    .withLogLevel("Debug");         // log every filter operation`;
+
+const telemetryGo = `${telemetryComment}
+filter := builder.AddProfanityFilter("profanity-filter").
+	WithTelemetry(
+		aspire.TelemetryLogs(true),
+		aspire.TelemetryTraces(true),
+		aspire.TelemetryMetrics(true),
+		aspire.TelemetryRuntimeMetrics(false),
+	).
+	WithDetailedTracing().          // child span per matching word list
+	WithTraceSamplingRatio(0.25).   // sample 25% of root traces
+	WithLogLevel("Debug")           // log every filter operation`;
 
 const telemetryMetrics = [
   { name: 'profanity_filter.requests', type: 'Counter', description: 'Requests handled over REST and SignalR, by transport and outcome (processed, rejected, error, cancelled).' },
@@ -219,64 +253,53 @@ const telemetryMetrics = [
 
   <section class="max-w-5xl mx-auto px-6 lg:px-8 py-12">
     <h2 class="flex items-center gap-2.5 text-3xl font-bold tracking-tight text-ink-900 dark:text-white">
-      <Icon name="ph:hash-duotone" class="h-7 w-7 text-brand-600 dark:text-brand-400" />
-      C# AppHost
+      <Icon name="ph:tree-structure-duotone" class="h-7 w-7 text-brand-600 dark:text-brand-400" />
+      Add it to your AppHost
     </h2>
     <p class="mt-3 text-ink-600 dark:text-ink-300">
-      Call <code class="font-mono text-sm px-1.5 py-0.5 rounded bg-ink-100 dark:bg-white/10">AddProfanityFilter</code>
-      on your <code class="font-mono text-sm px-1.5 py-0.5 rounded bg-ink-100 dark:bg-white/10">IDistributedApplicationBuilder</code>,
-      then wire any project that needs to call the filter with
-      <code class="font-mono text-sm px-1.5 py-0.5 rounded bg-ink-100 dark:bg-white/10">.WithReference(...)</code> and
-      <code class="font-mono text-sm px-1.5 py-0.5 rounded bg-ink-100 dark:bg-white/10">.WaitFor(...)</code>.
-      Aspire 17 AppHosts use the
-      <code class="font-mono text-sm px-1.5 py-0.5 rounded bg-ink-100 dark:bg-white/10">Aspire.Hosting.AppHost</code> and
-      <code class="font-mono text-sm px-1.5 py-0.5 rounded bg-ink-100 dark:bg-white/10">Aspire.Hosting.Dotnet</code> packages instead of the obsolete
-      <code class="font-mono text-sm px-1.5 py-0.5 rounded bg-ink-100 dark:bg-white/10">Aspire.AppHost.Sdk</code>, and add .NET projects by path with
-      <code class="font-mono text-sm px-1.5 py-0.5 rounded bg-ink-100 dark:bg-white/10">AddDotnetProject</code>.
+      Pick your AppHost language. Your choice is remembered and every code sample on this page follows it.
     </p>
-    <CodeBlock code={csharpAppHost} lang="csharp" filename={aspireAppHost.csharpFile} />
-  </section>
-
-  <section class="max-w-5xl mx-auto px-6 lg:px-8 py-12">
-    <h2 class="flex items-center gap-2.5 text-3xl font-bold tracking-tight text-ink-900 dark:text-white">
-      <Icon name="ph:brackets-curly-duotone" class="h-7 w-7 text-brand-600 dark:text-brand-400" />
-      TypeScript AppHost
-    </h2>
-    <p class="mt-3 text-ink-600 dark:text-ink-300">
-      Thanks to <a href="https://aspire.dev/extensibility/multi-language-integration-authoring/" target="_blank" rel="noopener noreferrer" class="text-brand-600 dark:text-brand-400 hover:underline">Aspire&rsquo;s multi-language authoring</a>,
-      the same package generates a typed TypeScript SDK at AppHost build time. The C# implementation runs as-is &mdash;
-      the SDK is a thin client that calls into it over JSON-RPC.
-    </p>
-    <CodeBlock code={typescriptAppHost} lang="ts" filename={aspireAppHost.typescriptFile} />
-
-    <Callout variant="tip" title="No rewrite required">
-      <p>
-        Run
-        <code class="font-mono text-xs px-1 py-0.5 rounded bg-white/40 dark:bg-white/10">aspire add ProfanityFilter.Hosting</code>
-        in a TypeScript AppHost and the typed methods (<code class="font-mono text-xs">addProfanityFilter</code>,
-        <code class="font-mono text-xs">withCustomDataBindMount</code>, ...) appear under
-        <code class="font-mono text-xs">{aspireAppHost.generatedModulePath}</code> automatically.
+    <div data-apphost-panel="csharp">
+      <p class="mt-3 text-ink-600 dark:text-ink-300">
+        Call <code class="font-mono text-sm px-1.5 py-0.5 rounded bg-ink-100 dark:bg-white/10">AddProfanityFilter</code>
+        on your <code class="font-mono text-sm px-1.5 py-0.5 rounded bg-ink-100 dark:bg-white/10">IDistributedApplicationBuilder</code>,
+        then wire any project that needs to call the filter with
+        <code class="font-mono text-sm px-1.5 py-0.5 rounded bg-ink-100 dark:bg-white/10">.WithReference(...)</code> and
+        <code class="font-mono text-sm px-1.5 py-0.5 rounded bg-ink-100 dark:bg-white/10">.WaitFor(...)</code>.
+        Aspire 17 AppHosts use the
+        <code class="font-mono text-sm px-1.5 py-0.5 rounded bg-ink-100 dark:bg-white/10">Aspire.Hosting.AppHost</code> and
+        <code class="font-mono text-sm px-1.5 py-0.5 rounded bg-ink-100 dark:bg-white/10">Aspire.Hosting.Dotnet</code> packages instead of the obsolete
+        <code class="font-mono text-sm px-1.5 py-0.5 rounded bg-ink-100 dark:bg-white/10">Aspire.AppHost.Sdk</code>, and add .NET projects by path with
+        <code class="font-mono text-sm px-1.5 py-0.5 rounded bg-ink-100 dark:bg-white/10">AddDotnetProject</code>.
       </p>
-    </Callout>
-  </section>
-
-  <section class="max-w-5xl mx-auto px-6 lg:px-8 py-12">
-    <h2 class="flex items-center gap-2.5 text-3xl font-bold tracking-tight text-ink-900 dark:text-white">
-      <Icon name="ph:code-duotone" class="h-7 w-7 text-brand-600 dark:text-brand-400" />
-      Go AppHost
-    </h2>
-    <p class="mt-3 text-ink-600 dark:text-ink-300">
-      Go AppHosts get the same generated SDK. Set
-      <code class="font-mono text-sm px-1.5 py-0.5 rounded bg-ink-100 dark:bg-white/10">"language": "go"</code> in
-      <code class="font-mono text-sm px-1.5 py-0.5 rounded bg-ink-100 dark:bg-white/10">aspire.config.json</code>, and Aspire generates the
-      <code class="font-mono text-sm px-1.5 py-0.5 rounded bg-ink-100 dark:bg-white/10">apphost/modules/aspire</code> package under
-      <code class="font-mono text-sm px-1.5 py-0.5 rounded bg-ink-100 dark:bg-white/10">{aspireAppHost.generatedModulePath}</code>.
-      Add <code class="font-mono text-sm px-1.5 py-0.5 rounded bg-ink-100 dark:bg-white/10">Aspire.Hosting.Dotnet</code> for
-      <code class="font-mono text-sm px-1.5 py-0.5 rounded bg-ink-100 dark:bg-white/10">AddDotnetProject</code>, and pass optional
-      parameters as typed values such as
-      <code class="font-mono text-sm px-1.5 py-0.5 rounded bg-ink-100 dark:bg-white/10">aspire.TelemetryRuntimeMetrics(false)</code>.
-    </p>
-    <CodeBlock code={goAppHost} lang="go" filename={aspireAppHost.goFile} />
+    </div>
+    <div data-apphost-panel="typescript" hidden>
+      <p class="mt-3 text-ink-600 dark:text-ink-300">
+        Thanks to <a href="https://aspire.dev/extensibility/multi-language-integration-authoring/" target="_blank" rel="noopener noreferrer" class="text-brand-600 dark:text-brand-400 hover:underline">Aspire&rsquo;s multi-language authoring</a>,
+        the same package generates a typed TypeScript SDK at AppHost build time. The C# implementation runs as-is &mdash;
+        the SDK is a thin client that calls into it over JSON-RPC. The typed methods
+        (<code class="font-mono text-sm px-1.5 py-0.5 rounded bg-ink-100 dark:bg-white/10">addProfanityFilter</code>, <code class="font-mono text-sm px-1.5 py-0.5 rounded bg-ink-100 dark:bg-white/10">withCustomDataBindMount</code>, ...)
+        appear under <code class="font-mono text-sm px-1.5 py-0.5 rounded bg-ink-100 dark:bg-white/10">{aspireAppHost.generatedModulePath}</code> automatically &mdash; no rewrite required.
+      </p>
+    </div>
+    <div data-apphost-panel="go" hidden>
+      <p class="mt-3 text-ink-600 dark:text-ink-300">
+        Go AppHosts get the same generated SDK. Set
+        <code class="font-mono text-sm px-1.5 py-0.5 rounded bg-ink-100 dark:bg-white/10">"language": "go"</code> in
+        <code class="font-mono text-sm px-1.5 py-0.5 rounded bg-ink-100 dark:bg-white/10">aspire.config.json</code>, and Aspire generates the
+        <code class="font-mono text-sm px-1.5 py-0.5 rounded bg-ink-100 dark:bg-white/10">apphost/modules/aspire</code> package under
+        <code class="font-mono text-sm px-1.5 py-0.5 rounded bg-ink-100 dark:bg-white/10">{aspireAppHost.generatedModulePath}</code>.
+        Add <code class="font-mono text-sm px-1.5 py-0.5 rounded bg-ink-100 dark:bg-white/10">Aspire.Hosting.Dotnet</code> for
+        <code class="font-mono text-sm px-1.5 py-0.5 rounded bg-ink-100 dark:bg-white/10">AddDotnetProject</code>, and pass optional
+        parameters as typed values such as
+        <code class="font-mono text-sm px-1.5 py-0.5 rounded bg-ink-100 dark:bg-white/10">aspire.TelemetryRuntimeMetrics(false)</code>.
+      </p>
+    </div>
+    <AppHostTabs
+      csharp={{ code: csharpAppHost, filename: aspireAppHost.csharpFile }}
+      typescript={{ code: typescriptAppHost, filename: aspireAppHost.typescriptFile }}
+      go={{ code: goAppHost, filename: aspireAppHost.goFile }}
+    />
   </section>
 
   <section class="max-w-5xl mx-auto px-6 lg:px-8 py-12">
@@ -316,12 +339,12 @@ const telemetryMetrics = [
     </h2>
     <p class="mt-3 text-ink-600 dark:text-ink-300">
       Ship project-specific terms with
-      <code class="font-mono text-sm px-1.5 py-0.5 rounded bg-ink-100 dark:bg-white/10">WithCustomDataBindMount</code>.
+      <code class="font-mono text-sm px-1.5 py-0.5 rounded bg-ink-100 dark:bg-white/10"><span data-apphost-panel="csharp">WithCustomDataBindMount</span><span data-apphost-panel="typescript" hidden>withCustomDataBindMount</span><span data-apphost-panel="go" hidden>WithCustomDataBindMount</span></code>.
       Drop one or more newline-delimited
       <code class="font-mono text-sm px-1.5 py-0.5 rounded bg-ink-100 dark:bg-white/10">*.txt</code>
       files into the folder you point at &mdash; they&rsquo;re merged with the built-in 6,500+ word dictionary at startup.
     </p>
-    <CodeBlock code={customDataExample} lang="csharp" />
+    <AppHostTabs csharp={{ code: customDataCsharp }} typescript={{ code: customDataTypescript }} go={{ code: customDataGo }} />
   </section>
 
   <section class="max-w-5xl mx-auto px-6 lg:px-8 py-12">
@@ -340,7 +363,7 @@ const telemetryMetrics = [
       <code class="font-mono text-sm px-1.5 py-0.5 rounded bg-ink-100 dark:bg-white/10">GET /profanity/telemetry</code>
       reports the configuration in effect.
     </p>
-    <CodeBlock code={telemetryExample} lang="csharp" />
+    <AppHostTabs csharp={{ code: telemetryCsharp }} typescript={{ code: telemetryTypescript }} go={{ code: telemetryGo }} />
     <h3 class="mt-10 text-xl font-semibold text-ink-900 dark:text-white">Metrics</h3>
     <p class="mt-2 text-ink-600 dark:text-ink-300">
       Instruments on the <code class="font-mono text-sm px-1.5 py-0.5 rounded bg-ink-100 dark:bg-white/10">ProfanityFilter</code> meter.

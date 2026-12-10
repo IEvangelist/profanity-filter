@@ -1,0 +1,88 @@
+---
+import CodeBlock from './CodeBlock.astro';
+
+interface Sample {
+  code: string;
+  filename?: string;
+}
+
+interface Props {
+  csharp: Sample;
+  typescript: Sample;
+  go: Sample;
+}
+
+const { csharp, typescript, go } = Astro.props;
+
+const tabs = [
+  { id: 'csharp', label: 'C#', lang: 'csharp', sample: csharp },
+  { id: 'typescript', label: 'TypeScript', lang: 'ts', sample: typescript },
+  { id: 'go', label: 'Go', lang: 'go', sample: go },
+];
+---
+
+<div class="apphost-tabs my-6">
+  <div role="tablist" aria-label="AppHost language" class="inline-flex gap-1 rounded-lg border border-ink-200 dark:border-white/10 bg-ink-50 dark:bg-white/[0.03] p-1">
+    {tabs.map((tab, i) => (
+      <button
+        type="button"
+        role="tab"
+        data-apphost-tab={tab.id}
+        aria-selected={i === 0 ? 'true' : 'false'}
+        class="apphost-tab rounded-md px-3 py-1.5 text-sm font-medium text-ink-600 dark:text-ink-300 hover:text-ink-900 dark:hover:text-white transition-colors"
+      >
+        {tab.label}
+      </button>
+    ))}
+  </div>
+  {tabs.map((tab, i) => (
+    <div role="tabpanel" data-apphost-panel={tab.id} hidden={i !== 0}>
+      <CodeBlock code={tab.sample.code} lang={tab.lang} filename={tab.sample.filename} />
+    </div>
+  ))}
+</div>
+
+<style>
+  .apphost-tab[aria-selected='true'] {
+    background-color: rgb(255 255 255);
+    color: var(--color-brand-700);
+    box-shadow: 0 1px 2px rgb(0 0 0 / 0.08);
+  }
+  :global([data-theme='dark']) .apphost-tab[aria-selected='true'] {
+    background-color: rgb(255 255 255 / 0.1);
+    color: rgb(255 255 255);
+  }
+</style>
+
+<script>
+  const storageKey = 'apphost-lang';
+  const languages = ['csharp', 'typescript', 'go'];
+
+  const select = (lang: string) => {
+    if (!languages.includes(lang)) return;
+    document.querySelectorAll<HTMLElement>('[data-apphost-tab]').forEach((tab) => {
+      tab.setAttribute('aria-selected', String(tab.dataset.apphostTab === lang));
+    });
+    document.querySelectorAll<HTMLElement>('[data-apphost-panel]').forEach((panel) => {
+      panel.hidden = panel.dataset.apphostPanel !== lang;
+    });
+  };
+
+  document.querySelectorAll<HTMLElement>('[data-apphost-tab]').forEach((tab) => {
+    tab.addEventListener('click', () => {
+      const lang = tab.dataset.apphostTab ?? 'csharp';
+      const top = tab.getBoundingClientRect().top;
+      select(lang);
+      // Keep the clicked tab in place while panels above it change height.
+      window.scrollBy(0, tab.getBoundingClientRect().top - top);
+      try {
+        localStorage.setItem(storageKey, lang);
+      } catch {}
+    });
+  });
+
+  try {
+    const saved = localStorage.getItem(storageKey);
+    if (saved) select(saved);
+  } catch {}
+</script>
