@@ -76,14 +76,14 @@ jobs:
         run: dotnet restore
 
       - name: 🔨 Build solution (skip auto-packing)
-        run: dotnet build --configuration Release /p:GeneratePackageOnBuild=false
+        run: dotnet build --configuration Release /p:GeneratePackageOnBuild=false /p:MinVerSkip=true /p:Version=${{ github.ref_name }}
 
       - name: 📦 Pack projects with explicit version from tag
         run: |
           TAG_VERSION="${{ github.ref_name }}"
           echo "Packing with explicit version: $TAG_VERSION"
-          dotnet pack src/ProfanityFilter.Hosting/ProfanityFilter.Hosting.csproj -c Release -o artifacts/package/release --no-build /p:IncludeSymbols=false /p:Version=$TAG_VERSION /p:PackageVersion=$TAG_VERSION
-          dotnet pack src/ProfanityFilter.Client/ProfanityFilter.Client.csproj -c Release -o artifacts/package/release --no-build /p:IncludeSymbols=false /p:Version=$TAG_VERSION /p:PackageVersion=$TAG_VERSION
+          dotnet pack src/ProfanityFilter.Hosting/ProfanityFilter.Hosting.csproj -c Release -o artifacts/package/release --no-build /p:IncludeSymbols=false /p:MinVerSkip=true /p:Version=$TAG_VERSION /p:PackageVersion=$TAG_VERSION
+          dotnet pack src/ProfanityFilter.Client/ProfanityFilter.Client.csproj -c Release -o artifacts/package/release --no-build /p:IncludeSymbols=false /p:MinVerSkip=true /p:Version=$TAG_VERSION /p:PackageVersion=$TAG_VERSION
 
       - name: 📋 List created packages
         run: ls -la artifacts/package/release || true
