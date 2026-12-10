@@ -74,7 +74,9 @@ func main() {
 	if err := app.Run(); err != nil {
 		log.Fatal(aspire.FormatError(err))
 	}
-}`; = `// In your API project (MyApi.csproj) — install ProfanityFilter.Client, then:
+}`;
+
+const consumerCsharp = `// In your API project (MyApi.csproj) — install ProfanityFilter.Client, then:
 builder.AddProfanityFilterClient("profanity-filter");
 
 // Now inject ProfanityFilterClient anywhere — it's a typed
