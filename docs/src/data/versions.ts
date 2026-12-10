@@ -13,6 +13,7 @@ export const images = {
 export const aspireAppHost = {
   csharpFile: 'apphost.cs',
   typescriptFile: 'apphost.mts',
+  goFile: 'apphost.go',
   generatedModulePath: './.aspire/modules',
   builderModule: './.aspire/modules/aspire.mjs',
 } as const;

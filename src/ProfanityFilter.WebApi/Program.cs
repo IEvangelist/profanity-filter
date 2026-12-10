@@ -3,6 +3,8 @@
 
 var builder = WebApplication.CreateBuilder(args);
 
+builder.AddProfanityFilterTelemetry();
+
 builder.AddProfanityFilterClient("profanity-filter");
 
 builder.Services.AddRedaction(static redaction =>

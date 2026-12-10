@@ -21,6 +21,8 @@ public static class ServiceCollectionExtensions
     {
         services.AddMemoryCache();
 
+        services.AddOptions<ProfanityFilterTelemetryOptions>();
+
         services.AddSingleton<IProfaneContentFilterService, DefaultProfaneContentFilterService>();
 
         return services;
