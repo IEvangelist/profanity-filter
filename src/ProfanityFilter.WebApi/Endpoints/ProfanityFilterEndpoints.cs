@@ -59,6 +59,13 @@ internal static partial class ProfanityFilterEndpoints
                 """)
             .WithHttpLogging(HttpLoggingFields.All);
 
+        profanity.MapGet("telemetry", OnGetTelemetry)
+            .Produces<TelemetryResponse>(200)
+            .WithRequestTimeout(TimeSpan.FromSeconds(10))
+            .WithSummary("""
+                Returns the telemetry (structured logs, traces, and metrics) configuration currently in effect, including the activity sources and meters emitted. Configure it with the ProfanityFilter__Telemetry__* environment variables.
+                """);
+
         var data = profanity.MapGroup("data")
             .DisableAntiforgery();
 
@@ -87,8 +94,12 @@ internal static partial class ProfanityFilterEndpoints
         [FromBody(EmptyBodyBehavior = EmptyBodyBehavior.Disallow)] ProfanityFilterRequest request,
         [FromServices] IProfaneContentFilterService filterService)
     {
+        using var requestScope = RequestTelemetry.Start(RequestTelemetry.Http);
+
         if (request is null || string.IsNullOrWhiteSpace(request.Text))
         {
+            requestScope.Rejected();
+
             return Results.BadRequest("""
                 You need to provide a valid request, as example HTTP POST body:
                 {
@@ -101,8 +112,19 @@ internal static partial class ProfanityFilterEndpoints
         var parameters = new FilterParameters(
             request.Strategy, FilterTarget.Body);
 
-        var filterResult =
-            await filterService.FilterProfanityAsync(request.Text, parameters);
+        FilterResult filterResult;
+
+        try
+        {
+            filterResult = await filterService.FilterProfanityAsync(request.Text, parameters);
+        }
+        catch (Exception ex) when (ex is not OperationCanceledException)
+        {
+            requestScope.Failed(ex);
+            throw;
+        }
+
+        requestScope.Processed(request.Strategy, FilterTarget.Body, filterResult.IsFiltered);
 
         var response = new ProfanityFilterResponse(
             ContainsProfanity: filterResult.IsFiltered,
@@ -116,6 +138,42 @@ internal static partial class ProfanityFilterEndpoints
         return TypedResults.Json(
             response,
             JsonSerializationContext.Default.ProfanityFilterResponse);
+    }
+
+    private static JsonHttpResult<TelemetryResponse> OnGetTelemetry(
+        [FromServices] IOptionsMonitor<ProfanityFilterTelemetryOptions> options,
+        [FromServices] IConfiguration configuration)
+    {
+        var current = options.CurrentValue;
+
+        string[] activitySources = current.Traces
+            ? [ProfanityFilterTelemetry.Name, TelemetryExtensions.SignalRServerActivitySource, "Microsoft.AspNetCore", "System.Net.Http"]
+            : [];
+
+        string[] meters = current.Metrics
+            ? [
+                ProfanityFilterTelemetry.Name,
+                "Microsoft.AspNetCore.Hosting",
+                "Microsoft.AspNetCore.Server.Kestrel",
+                "Microsoft.AspNetCore.Http.Connections",
+                "Microsoft.AspNetCore.Routing",
+                "System.Net.Http",
+                .. current.RuntimeMetrics ? [TelemetryExtensions.RuntimeMeter] : Array.Empty<string>()
+            ]
+            : [];
+
+        return TypedResults.Json(
+            new TelemetryResponse(
+                Logs: current.Logs,
+                Traces: current.Traces,
+                Metrics: current.Metrics,
+                RuntimeMetrics: current.RuntimeMetrics,
+                DetailedTracing: current.DetailedTracing,
+                TraceSamplingRatio: Math.Clamp(current.TraceSamplingRatio, 0.0, 1.0),
+                OtlpExporterConfigured: TelemetryExtensions.IsOtlpExporterConfigured(configuration),
+                ActivitySources: activitySources,
+                Meters: meters),
+            TelemetryJsonSerializationContext.Default.TelemetryResponse);
     }
 
     private static JsonHttpResult<StrategyResponse[]> OnGetStrategies() =>

@@ -16,11 +16,13 @@ internal static partial class Log
 
     [LoggerMessage(
         Message = """
-            Ending live stream for: {ConnectionId}.
+            Ending live stream for: {ConnectionId} after {MessageCount} messages in {DurationSeconds:0.###} s.
             """)]
     public static partial void LogEndingStream(
         this ILogger logger,
         string connectionId,
+        int messageCount,
+        double durationSeconds,
         LogLevel logLevel = LogLevel.Information);
 
     [LoggerMessage(

@@ -45,7 +45,36 @@ const api = await builder.addDotnetProject("api", "../src/MyApi/MyApi.csproj")
 const app = await builder.build();
 await app.run();`;
 
-const consumerCsharp = `// In your API project (MyApi.csproj) — install ProfanityFilter.Client, then:
+const goAppHost = `// ${aspireAppHost.goFile}
+package main
+
+import (
+	"log"
+
+	"apphost/modules/aspire"
+)
+
+func main() {
+	builder, err := aspire.CreateBuilder()
+	if err != nil {
+		log.Fatal(aspire.FormatError(err))
+	}
+
+	filter := builder.AddProfanityFilter("profanity-filter").
+		WithCustomDataBindMount("./CustomData")
+
+	builder.AddDotnetProject("api", "../src/MyApi/MyApi.csproj").
+		WithReference(filter).
+		WaitFor(filter)
+
+	app, err := builder.Build()
+	if err != nil {
+		log.Fatal(aspire.FormatError(err))
+	}
+	if err := app.Run(); err != nil {
+		log.Fatal(aspire.FormatError(err))
+	}
+}`; = `// In your API project (MyApi.csproj) — install ProfanityFilter.Client, then:
 builder.AddProfanityFilterClient("profanity-filter");
 
 // Now inject ProfanityFilterClient anywhere — it's a typed
@@ -69,11 +98,35 @@ const customDataExample = `// Optional: ship a folder of newline-delimited *.txt
 
 var profanityFilter = builder.AddProfanityFilter("profanity-filter")
     .WithCustomDataBindMount("./CustomData");`;
+
+const telemetryExample = `// Structured logs, traces, and metrics flow to the Aspire dashboard
+// automatically. Optionally tune what the container emits:
+
+var profanityFilter = builder.AddProfanityFilter("profanity-filter")
+    .WithTelemetry(logs: true, traces: true, metrics: true, runtimeMetrics: false)
+    .WithDetailedTracing()          // child span per matching word list
+    .WithTraceSamplingRatio(0.25)   // sample 25% of root traces
+    .WithLogLevel("Debug");         // log every filter operation`;
+
+const telemetryMetrics = [
+  { name: 'profanity_filter.requests', type: 'Counter', description: 'Requests handled over REST and SignalR, by transport and outcome (processed, rejected, error, cancelled).' },
+  { name: 'profanity_filter.requests.active', type: 'UpDownCounter', description: 'Requests currently in flight, by transport.' },
+  { name: 'profanity_filter.request.duration', type: 'Histogram (s)', description: 'Request/response time, from receipt to response, by transport and outcome.' },
+  { name: 'profanity_filter.operations', type: 'Counter', description: 'Filter operations, by strategy, target, and whether profanity was found.' },
+  { name: 'profanity_filter.operation.duration', type: 'Histogram (s)', description: 'Time spent filtering only.' },
+  { name: 'profanity_filter.input.length', type: 'Histogram', description: 'Size of submitted text, in characters.' },
+  { name: 'profanity_filter.matches', type: 'Counter', description: 'Profane matches, by strategy and word list source.' },
+  { name: 'profanity_filter.word_list.words', type: 'Gauge', description: 'Words loaded per word list source.' },
+  { name: 'profanity_filter.word_list.load.duration', type: 'Histogram (s)', description: 'Time to load the word lists.' },
+  { name: 'profanity_filter.hub.streams.active', type: 'UpDownCounter', description: 'Open SignalR live streams.' },
+  { name: 'profanity_filter.hub.stream.duration', type: 'Histogram (s)', description: 'How long live streams stay open.' },
+  { name: 'profanity_filter.hub.stream.messages', type: 'Histogram', description: 'Messages filtered per live stream.' },
+];
 ---
 
 <BaseLayout
   title="Aspire integration — Potty Mouth"
-  description="Run the Potty Mouth profanity filter as a first-class Aspire resource. Containerized, multi-language, ready for both C# and TypeScript AppHosts."
+  description="Run the Potty Mouth profanity filter as a first-class Aspire resource. Containerized, multi-language, ready for C#, TypeScript, and Go AppHosts."
 >
   <section class="relative overflow-hidden">
     <div class="bg-grid absolute inset-0 opacity-60"></div>
@@ -109,7 +162,10 @@ var profanityFilter = builder.AddProfanityFilter("profanity-filter")
           <Icon name="ph:brackets-curly-duotone" class="h-3.5 w-3.5" />
           TypeScript AppHost
         </span>
-        <span class="inline-flex items-center gap-1 rounded-full bg-brand-500/10 text-brand-700 dark:text-brand-300 ring-1 ring-brand-500/30 px-2.5 py-1 text-xs font-medium">
+        <span class="inline-flex items-center gap-1 rounded-full bg-cyan-500/10 text-cyan-700 dark:text-cyan-300 ring-1 ring-cyan-500/30 px-2.5 py-1 text-xs font-medium">
+          <Icon name="ph:code-duotone" class="h-3.5 w-3.5" />
+          Go AppHost
+        </span> text-brand-700 dark:text-brand-300 ring-1 ring-brand-500/30 px-2.5 py-1 text-xs font-medium">
           <Icon name="ph:shipping-container-duotone" class="h-3.5 w-3.5" />
           {apiImageReference}
         </span>
@@ -123,7 +179,7 @@ var profanityFilter = builder.AddProfanityFilter("profanity-filter")
         <p>Backed by the official <code class="font-mono text-xs">{apiImageReference}</code> image. Same engine as the GitHub Action, served over HTTPS with a sensible default port.</p>
       </FeatureCard>
       <FeatureCard icon="🌐" title="Multi-language">
-        <p>Annotated with the new <code class="font-mono text-xs">[AspireExport]</code> attribute, so the same NuGet package powers both C# and TypeScript AppHosts.</p>
+        <p>Annotated with the new <code class="font-mono text-xs">[AspireExport]</code> attribute, so the same NuGet package powers C#, TypeScript, and Go AppHosts.</p>
       </FeatureCard>
       <FeatureCard icon="🔌" title="Just works">
         <p>Implements <code class="font-mono text-xs">IResourceWithConnectionString</code>. Reference the resource from any project and the HTTPS endpoint flows in automatically.</p>
@@ -141,7 +197,7 @@ var profanityFilter = builder.AddProfanityFilter("profanity-filter")
       <code class="font-mono text-sm px-1.5 py-0.5 rounded bg-ink-100 dark:bg-white/10">aspire add</code>
       command. The CLI installs the NuGet package for C# AppHosts and additionally generates the typed
       <code class="font-mono text-sm px-1.5 py-0.5 rounded bg-ink-100 dark:bg-white/10">{aspireAppHost.generatedModulePath}</code>
-      SDK for TypeScript AppHosts &mdash; same command, both languages.
+      SDK for TypeScript and Go AppHosts &mdash; same command, every language.
     </p>
     <CodeBlock code={installCmd} lang="bash" filename="terminal" />
 
@@ -203,6 +259,25 @@ var profanityFilter = builder.AddProfanityFilter("profanity-filter")
 
   <section class="max-w-5xl mx-auto px-6 lg:px-8 py-12">
     <h2 class="flex items-center gap-2.5 text-3xl font-bold tracking-tight text-ink-900 dark:text-white">
+      <Icon name="ph:code-duotone" class="h-7 w-7 text-brand-600 dark:text-brand-400" />
+      Go AppHost
+    </h2>
+    <p class="mt-3 text-ink-600 dark:text-ink-300">
+      Go AppHosts get the same generated SDK. Set
+      <code class="font-mono text-sm px-1.5 py-0.5 rounded bg-ink-100 dark:bg-white/10">"language": "go"</code> in
+      <code class="font-mono text-sm px-1.5 py-0.5 rounded bg-ink-100 dark:bg-white/10">aspire.config.json</code>, and Aspire generates the
+      <code class="font-mono text-sm px-1.5 py-0.5 rounded bg-ink-100 dark:bg-white/10">apphost/modules/aspire</code> package under
+      <code class="font-mono text-sm px-1.5 py-0.5 rounded bg-ink-100 dark:bg-white/10">{aspireAppHost.generatedModulePath}</code>.
+      Add <code class="font-mono text-sm px-1.5 py-0.5 rounded bg-ink-100 dark:bg-white/10">Aspire.Hosting.Dotnet</code> for
+      <code class="font-mono text-sm px-1.5 py-0.5 rounded bg-ink-100 dark:bg-white/10">AddDotnetProject</code>, and pass optional
+      parameters as typed values such as
+      <code class="font-mono text-sm px-1.5 py-0.5 rounded bg-ink-100 dark:bg-white/10">aspire.TelemetryRuntimeMetrics(false)</code>.
+    </p>
+    <CodeBlock code={goAppHost} lang="go" filename={aspireAppHost.goFile} />
+  </section>
+
+  <section class="max-w-5xl mx-auto px-6 lg:px-8 py-12">
+    <h2 class="flex items-center gap-2.5 text-3xl font-bold tracking-tight text-ink-900 dark:text-white">
       <Icon name="ph:link-duotone" class="h-7 w-7 text-brand-600 dark:text-brand-400" />
       Reference it from your code
     </h2>
@@ -248,15 +323,66 @@ var profanityFilter = builder.AddProfanityFilter("profanity-filter")
 
   <section class="max-w-5xl mx-auto px-6 lg:px-8 py-12">
     <h2 class="flex items-center gap-2.5 text-3xl font-bold tracking-tight text-ink-900 dark:text-white">
+      <Icon name="ph:chart-line-up-duotone" class="h-7 w-7 text-brand-600 dark:text-brand-400" />
+      Telemetry
+    </h2>
+    <p class="mt-3 text-ink-600 dark:text-ink-300">
+      The container exports OpenTelemetry structured logs, traces, and metrics straight to the Aspire dashboard.
+      Traces include a <code class="font-mono text-sm px-1.5 py-0.5 rounded bg-ink-100 dark:bg-white/10">profanity_filter.filter</code>
+      span per request with the strategy, target, input length, and match count, and the
+      <code class="font-mono text-sm px-1.5 py-0.5 rounded bg-ink-100 dark:bg-white/10">ProfanityFilter</code> meter tracks
+      processed requests, in-flight requests, and response times for both REST and SignalR, plus filter operations,
+      matches by word list, and live streams. ASP.NET Core adds connection metrics such as active connections.
+      Raw text and matched words are never recorded.
+      <code class="font-mono text-sm px-1.5 py-0.5 rounded bg-ink-100 dark:bg-white/10">GET /profanity/telemetry</code>
+      reports the configuration in effect.
+    </p>
+    <CodeBlock code={telemetryExample} lang="csharp" />
+    <h3 class="mt-10 text-xl font-semibold text-ink-900 dark:text-white">Metrics</h3>
+    <p class="mt-2 text-ink-600 dark:text-ink-300">
+      Instruments on the <code class="font-mono text-sm px-1.5 py-0.5 rounded bg-ink-100 dark:bg-white/10">ProfanityFilter</code> meter.
+      Durations are histograms, so the dashboard shows averages and percentiles.
+    </p>
+    <div class="mt-4 overflow-x-auto rounded-2xl border border-ink-200/80 dark:border-white/10 bg-white/60 dark:bg-white/[0.02]">
+      <table class="w-full text-sm">
+        <thead class="bg-ink-50 dark:bg-white/[0.03] text-left text-xs uppercase tracking-wider text-ink-500 dark:text-ink-400">
+          <tr>
+            <th class="px-5 py-3 font-semibold">Instrument</th>
+            <th class="px-5 py-3 font-semibold">Type</th>
+            <th class="px-5 py-3 font-semibold">Description</th>
+          </tr>
+        </thead>
+        <tbody class="divide-y divide-ink-200/60 dark:divide-white/5">
+          {telemetryMetrics.map((metric) => (
+            <tr>
+              <td class="px-5 py-3 align-top font-mono text-xs text-brand-700 dark:text-brand-300 whitespace-nowrap">{metric.name}</td>
+              <td class="px-5 py-3 align-top text-xs text-ink-600 dark:text-ink-400 whitespace-nowrap">{metric.type}</td>
+              <td class="px-5 py-3 text-ink-700 dark:text-ink-300">{metric.description}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+    <p class="mt-4 text-ink-600 dark:text-ink-300">
+      ASP.NET Core and .NET add the rest: active connections (<code class="font-mono text-sm px-1.5 py-0.5 rounded bg-ink-100 dark:bg-white/10">kestrel.active_connections</code>,
+      <code class="font-mono text-sm px-1.5 py-0.5 rounded bg-ink-100 dark:bg-white/10">signalr.server.active_connections</code>),
+      HTTP timing (<code class="font-mono text-sm px-1.5 py-0.5 rounded bg-ink-100 dark:bg-white/10">http.server.request.duration</code>),
+      and GC, thread pool, and CPU runtime metrics.
+    </p>
+  </section>
+
+  <section class="max-w-5xl mx-auto px-6 lg:px-8 py-12">
+    <h2 class="flex items-center gap-2.5 text-3xl font-bold tracking-tight text-ink-900 dark:text-white">
       <Icon name="ph:table-duotone" class="h-7 w-7 text-brand-600 dark:text-brand-400" />
       API surface
     </h2>
-    <div class="mt-6 overflow-hidden rounded-2xl border border-ink-200/80 dark:border-white/10 bg-white/60 dark:bg-white/[0.02]">
+    <div class="mt-6 overflow-x-auto rounded-2xl border border-ink-200/80 dark:border-white/10 bg-white/60 dark:bg-white/[0.02]">
       <table class="w-full text-sm">
         <thead class="bg-ink-50 dark:bg-white/[0.03] text-left text-xs uppercase tracking-wider text-ink-500 dark:text-ink-400">
           <tr>
             <th class="px-5 py-3 font-semibold">C# API</th>
             <th class="px-5 py-3 font-semibold">TypeScript API</th>
+            <th class="px-5 py-3 font-semibold">Go API</th>
             <th class="px-5 py-3 font-semibold">Description</th>
           </tr>
         </thead>
@@ -264,17 +390,44 @@ var profanityFilter = builder.AddProfanityFilter("profanity-filter")
           <tr>
             <td class="px-5 py-4 align-top font-mono text-xs text-brand-700 dark:text-brand-300 whitespace-nowrap">AddProfanityFilter(name)</td>
             <td class="px-5 py-4 align-top font-mono text-xs text-brand-700 dark:text-brand-300 whitespace-nowrap">builder.addProfanityFilter(name)</td>
+            <td class="px-5 py-4 align-top font-mono text-xs text-brand-700 dark:text-brand-300 whitespace-nowrap">builder.AddProfanityFilter(name)</td>
             <td class="px-5 py-4 text-ink-700 dark:text-ink-300">Adds the profanity filter container to the distributed application. Returns an <code class="font-mono text-xs">IResourceBuilder&lt;ProfanityFilterResource&gt;</code>.</td>
           </tr>
           <tr>
             <td class="px-5 py-4 align-top font-mono text-xs text-brand-700 dark:text-brand-300 whitespace-nowrap">WithCustomDataBindMount(source)</td>
             <td class="px-5 py-4 align-top font-mono text-xs text-brand-700 dark:text-brand-300 whitespace-nowrap">.withCustomDataBindMount(source)</td>
+            <td class="px-5 py-4 align-top font-mono text-xs text-brand-700 dark:text-brand-300 whitespace-nowrap">.WithCustomDataBindMount(source)</td>
             <td class="px-5 py-4 text-ink-700 dark:text-ink-300">Bind-mounts a host folder of <code class="font-mono text-xs">*.txt</code> word lists into <code class="font-mono text-xs">/app/CustomData</code> inside the container.</td>
           </tr>
           <tr>
             <td class="px-5 py-4 align-top font-mono text-xs text-brand-700 dark:text-brand-300 whitespace-nowrap">ProfanityFilterResource.HttpsEndpoint</td>
             <td class="px-5 py-4 align-top font-mono text-xs text-brand-700 dark:text-brand-300 whitespace-nowrap">httpsEndpoint()</td>
+            <td class="px-5 py-4 align-top font-mono text-xs text-brand-700 dark:text-brand-300 whitespace-nowrap">HttpsEndpoint()</td>
             <td class="px-5 py-4 text-ink-700 dark:text-ink-300">The HTTPS endpoint reference. Implements <code class="font-mono text-xs">IResourceWithConnectionString</code>, so referencing the resource flows the URL through automatically.</td>
+          </tr>
+          <tr>
+            <td class="px-5 py-4 align-top font-mono text-xs text-brand-700 dark:text-brand-300 whitespace-nowrap">WithTelemetry(logs, traces, metrics, runtimeMetrics)</td>
+            <td class="px-5 py-4 align-top font-mono text-xs text-brand-700 dark:text-brand-300 whitespace-nowrap">.withTelemetry({ logs, traces, metrics, runtimeMetrics })</td>
+            <td class="px-5 py-4 align-top font-mono text-xs text-brand-700 dark:text-brand-300 whitespace-nowrap">.WithTelemetry(aspire.TelemetryRuntimeMetrics(false), ...)</td>
+            <td class="px-5 py-4 text-ink-700 dark:text-ink-300">Toggles which OpenTelemetry signals the container emits. All default to <code class="font-mono text-xs">true</code>.</td>
+          </tr>
+          <tr>
+            <td class="px-5 py-4 align-top font-mono text-xs text-brand-700 dark:text-brand-300 whitespace-nowrap">WithDetailedTracing(enabled)</td>
+            <td class="px-5 py-4 align-top font-mono text-xs text-brand-700 dark:text-brand-300 whitespace-nowrap">.withDetailedTracing({ enabled })</td>
+            <td class="px-5 py-4 align-top font-mono text-xs text-brand-700 dark:text-brand-300 whitespace-nowrap">.WithDetailedTracing(aspire.DetailedTracingEnabled(b))</td>
+            <td class="px-5 py-4 text-ink-700 dark:text-ink-300">Adds a child span per matching word list source to each filter trace.</td>
+          </tr>
+          <tr>
+            <td class="px-5 py-4 align-top font-mono text-xs text-brand-700 dark:text-brand-300 whitespace-nowrap">WithTraceSamplingRatio(ratio)</td>
+            <td class="px-5 py-4 align-top font-mono text-xs text-brand-700 dark:text-brand-300 whitespace-nowrap">.withTraceSamplingRatio(ratio)</td>
+            <td class="px-5 py-4 align-top font-mono text-xs text-brand-700 dark:text-brand-300 whitespace-nowrap">.WithTraceSamplingRatio(ratio)</td>
+            <td class="px-5 py-4 text-ink-700 dark:text-ink-300">Samples a ratio (<code class="font-mono text-xs">0.0</code>&ndash;<code class="font-mono text-xs">1.0</code>) of root traces.</td>
+          </tr>
+          <tr>
+            <td class="px-5 py-4 align-top font-mono text-xs text-brand-700 dark:text-brand-300 whitespace-nowrap">WithLogLevel(logLevel)</td>
+            <td class="px-5 py-4 align-top font-mono text-xs text-brand-700 dark:text-brand-300 whitespace-nowrap">.withLogLevel(logLevel)</td>
+            <td class="px-5 py-4 align-top font-mono text-xs text-brand-700 dark:text-brand-300 whitespace-nowrap">.WithLogLevel(logLevel)</td>
+            <td class="px-5 py-4 text-ink-700 dark:text-ink-300">Sets the minimum level for the filter&rsquo;s own logs, for example <code class="font-mono text-xs">Debug</code> to log every filter operation.</td>
           </tr>
         </tbody>
       </table>
