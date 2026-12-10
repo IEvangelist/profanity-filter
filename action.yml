@@ -44,4 +44,4 @@ inputs:
 
 runs:
   using: 'docker'
-  image: 'docker://ghcr.io/ievangelist/profanity-filter:latest'
+  image: 'docker://ghcr.io/ievangelist/profanity-filter@sha256:1a571e397b7dfc78686110e7da900a0324ad3431c837b0cc676295abbae07fc0'
